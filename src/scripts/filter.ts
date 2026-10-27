@@ -1,0 +1,26 @@
+// Generic list filter: buttons[data-filter] + input[data-search] over [data-item][data-cat][data-text]
+const items = [...document.querySelectorAll<HTMLElement>('[data-item]')];
+const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+const input = document.querySelector<HTMLInputElement>('[data-search]');
+const empty = document.querySelector<HTMLElement>('[data-empty]');
+let cat = '';
+
+function apply() {
+  const q = input?.value.trim().toLowerCase() ?? '';
+  let shown = 0;
+  for (const el of items) {
+    const ok = (!cat || el.dataset.cat === cat) && (!q || el.dataset.text!.includes(q));
+    el.hidden = !ok;
+    if (ok) shown++;
+  }
+  empty && (empty.hidden = shown > 0);
+}
+
+buttons.forEach((b) =>
+  b.addEventListener('click', () => {
+    cat = b.dataset.filter!;
+    buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    apply();
+  }),
+);
+input?.addEventListener('input', apply);
