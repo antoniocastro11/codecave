@@ -1,0 +1,22 @@
+# build
+node_modules/
+dist/
+.astro/
+
+# env (keep the example)
+.env
+.env.*
+!.env.example
+
+# logs
+*.log
+npm-debug.log*
+
+# editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# local tooling
+.claude/
