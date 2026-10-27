@@ -1,0 +1,89 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import ContributionBoard from '../components/ContributionBoard.astro';
+import { fmt, pl, progress, readingTime, relative } from '../lib/utils';
+
+const [study, gym, pdi] = await Promise.all([getCollection('study'), getCollection('gym'), getCollection('pdi')]);
+const latest = [...study].sort((a, b) => +b.data.updatedAt - +a.data.updatedAt).slice(0, 3);
+const all = progress(pdi.flatMap((g) => g.data.steps ?? []));
+const pct = all.total ? Math.round((all.done / all.total) * 100) : 0;
+const active = pdi.filter((g) => g.data.status === 'In Progress');
+const next = [...active].filter((g) => g.data.targetDate).sort((a, b) => +a.data.targetDate! - +b.data.targetDate!)[0] ?? active[0];
+
+const stats = [
+  ['Caderno', study.length, 'notas', 'Seu conhecimento organizado'],
+  ['Exercícios', gym.length, 'exercícios', 'Um problema de cada vez'],
+  ['Metas em andamento', active.length, pl(active.length, 'meta', 'metas'), `${all.done} etapas concluídas`],
+  ['Progresso do PDI', pct, '%', 'Cada passo conta'],
+] as const;
+const shortcuts = [
+  ['/study/', 'Caderno', 'Conecte ideias e transforme o que aprende em conhecimento.', `${study.length} ${pl(study.length, 'nota', 'notas')}`],
+  ['/gym/', 'Gym', 'Treine a lógica. Resolva problemas. Evolua uma solução por vez.', `${gym.length} ${pl(gym.length, 'exercício', 'exercícios')}`],
+  ['/pdi/', 'Meu PDI', 'Intenção que vira ação. Acompanhe o seu desenvolvimento.', `${pdi.length} ${pl(pdi.length, 'meta', 'metas')}`],
+] as const;
+const name = process.env.CAVE_DWELLER?.trim() || 'explorador';
+const d = new Date().toLocaleDateString('pt-BR', { dateStyle: 'full' });
+const today = d[0].toUpperCase() + d.slice(1);
+---
+<Layout title="Início">
+  <p class="eyebrow">— Seu aprendizado, em um só lugar</p>
+  <h1 class="mt-3 text-5xl font-bold tracking-tight">olá, {name}.</h1>
+  <p class="mt-3 text-sm text-muted">Ideias, prática e um caminho para evoluir.<br />Que bom ter você de volta.</p>
+  <p class="mt-3 text-xs text-muted">{today}</p>
+
+  <section class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    {stats.map(([label, n, unit, hint]) => (
+      <div class="card p-5">
+        <p class="text-xs text-muted">{label}</p>
+        <p class="mt-3 text-3xl font-bold">{String(n).padStart(2, '0')} <span class="text-xs font-normal text-muted">{unit}</span></p>
+        <p class="mt-1 text-xs text-muted">{hint}</p>
+      </div>
+    ))}
+  </section>
+
+  <h2 class="mt-10 mb-4 font-semibold">Por onde vamos começar?</h2>
+  <section class="grid gap-4 md:grid-cols-3">
+    {shortcuts.map(([href, title, text, count]) => (
+      <a href={href} class="card block p-6 transition hover:border-brand">
+        <h3 class="mt-6 font-semibold">{title}</h3>
+        <p class="mt-1 text-xs text-muted">{text}</p>
+        <p class="mt-5 flex justify-between border-t border-line pt-3 text-xs"><span class="text-brand">Abrir →</span><span class="text-muted">{count}</span></p>
+      </a>
+    ))}
+  </section>
+
+  <section class="mt-10 grid gap-6 lg:grid-cols-[3fr_2fr]">
+    <div>
+      <div class="mb-4 flex justify-between"><h2 class="font-semibold">Últimas anotações</h2><a href="/study/" class="text-xs text-brand">Ver todas →</a></div>
+      <ul class="card divide-y divide-line">
+        {latest.map((n) => (
+          <li><a href={`/study/${n.id}/`} class="flex items-center justify-between gap-4 p-4 hover:bg-canvas">
+            <span><span class="block text-sm font-medium">{n.data.title}</span>
+              <span class="mt-1 block text-[11px] text-muted"><span class="chip">{n.data.category}</span> · {readingTime(n.body)} min de leitura</span></span>
+            <span class="text-xs text-muted">{relative(n.data.updatedAt)}</span>
+          </a></li>
+        ))}
+      </ul>
+    </div>
+    <div>
+      <h2 class="mb-4 font-semibold">Uma direção, muitas conquistas</h2>
+      <div class="card p-5">
+        <p class="text-3xl font-bold">{pct}%</p>
+        <p class="mb-3 text-xs text-muted">do seu plano de desenvolvimento</p>
+        <div class="bar"><i style={`width:${pct}%`} /></div>
+        <p class="mt-1 text-[11px] text-muted">{all.done} de {all.total} etapas concluídas</p>
+        {next && (
+          <div class="mt-4 border-t border-line pt-3 text-xs">
+            <p class="text-[10px] uppercase text-muted">Próximo objetivo</p>
+            <p class="mt-1 font-medium">{next.data.title}</p>
+            {next.data.targetDate && <p class="text-muted">Até {fmt(next.data.targetDate, { day: 'numeric', month: 'long' })}</p>}
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <h2 class="mt-10 mb-4 font-semibold">Pequenos passos, todos os dias</h2>
+  <ContributionBoard />
+</Layout>

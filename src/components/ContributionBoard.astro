@@ -1,0 +1,143 @@
+---
+import { getCollection } from 'astro:content';
+import { dayKey } from '../lib/utils';
+
+const [study, gym, pdi] = await Promise.all([getCollection('study'), getCollection('gym'), getCollection('pdi')]);
+
+// day -> [{ t: title, h: href, k: kind }]
+const byDay: Record<string, { t: string; h: string; k: string }[]> = {};
+const add = (d: Date | undefined, k: string, id: string, t: string) =>
+  d && (byDay[dayKey(d)] ??= []).push({ t, h: `/${k}/${id}/`, k });
+study.forEach((e) => add(e.data.updatedAt, 'study', e.id, e.data.title));
+gym.forEach((e) => add(e.data.date, 'gym', e.id, e.data.title));
+pdi.forEach((e) => add(e.data.date, 'pdi', e.id, e.data.title));
+
+const payload = JSON.stringify({ today: dayKey(new Date()), byDay }).replace(/</g, '\\u003c');
+const ranges = [['week', 'Semana'], ['month', 'Mês'], ['90', 'Trimestre'], ['180', 'Semestre'], ['365', 'Ano']];
+---
+<section class="card p-5" data-board>
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <p class="text-sm"><b>Um registro de constância.</b> <span class="text-muted">Cada quadrado, uma descoberta.</span></p>
+    <div class="flex gap-1.5" role="group" aria-label="Intervalo">
+      {ranges.map(([v, l]) => <button type="button" class="btn" data-range={v} aria-pressed={v === '365'}>{l}</button>)}
+    </div>
+  </div>
+
+  <div data-view></div>
+
+  <div class="mt-4 flex items-center justify-between text-[11px] text-muted">
+    <span><span data-total>0</span> atividades · o importante é continuar.</span>
+    <span class="flex items-center gap-1">Menos
+      {[0, 1, 2, 3, 4].map((l) => <i class="inline-block size-2.5 rounded-[2px]" style={`background: var(--lvl-${l})`} />)}
+      Mais</span>
+  </div>
+
+  <div data-detail class="mt-4 border-t border-line pt-4 text-sm"></div>
+  <script type="application/json" data-payload set:html={payload} />
+</section>
+
+<script>
+  type Item = { t: string; h: string; k: string };
+  const root = document.querySelector<HTMLElement>('[data-board]')!;
+  const view = root.querySelector<HTMLElement>('[data-view]')!;
+  const detail = root.querySelector<HTMLElement>('[data-detail]')!;
+  const { today, byDay } = JSON.parse(root.querySelector('[data-payload]')!.textContent!) as { today: string; byDay: Record<string, Item[]> };
+
+  const DAY = 864e5;
+  const t0 = Date.parse(today);
+  const key = (t: number) => new Date(t).toISOString().slice(0, 10);
+  const n = (k: string) => byDay[k]?.length ?? 0;
+  const level = (c: number) => (c === 0 ? 0 : c === 1 ? 1 : c === 2 ? 2 : c <= 4 ? 3 : 4);
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+  const dow = (t: number) => new Date(t).getUTCDay();
+  const WD = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+  const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  const KIND: Record<string, string> = { study: 'Estudo', gym: 'Gym', pdi: 'PDI' };
+  const plural = (c: number) => `${c} atividade${c === 1 ? '' : 's'}`;
+  let selected = today;
+
+  // one clickable cell; `inner` is the visible content
+  const cell = (k: string, cls: string, inner = '') =>
+    `<button type="button" data-day="${k}" title="${plural(n(k))} em ${k}" class="${cls}" style="background:var(--lvl-${level(n(k))})">${inner}</button>`;
+  const light = (k: string) => (level(n(k)) >= 3 ? 'text-canvas' : 'text-ink');
+
+  function week() {
+    const start = t0 - dow(t0) * DAY;
+    const days = Array.from({ length: 7 }, (_, i) => key(start + i * DAY));
+    view.innerHTML = `<div class="grid grid-cols-7 gap-2 sm:gap-3">${days
+      .map((k, i) => cell(k, `rounded-xl p-3 text-left sm:p-4 ${light(k)}`,
+        `<span class="block text-[11px] opacity-70">${WD[i]}</span><span class="block text-2xl font-bold">${+k.slice(8)}</span><span class="block text-[11px]">${plural(n(k))}</span>`))
+      .join('')}</div>`;
+    return days;
+  }
+
+  function month() {
+    const d = new Date(t0);
+    const first = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1);
+    const len = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
+    const days = Array.from({ length: len }, (_, i) => key(first + i * DAY));
+    view.innerHTML = `<div class="grid grid-cols-7 gap-2 sm:gap-3">
+      ${WD.map((w) => `<span class="text-center text-[11px] text-muted">${w}</span>`).join('')}
+      ${'<span></span>'.repeat(dow(first))}
+      ${days.map((k) => cell(k, `h-14 rounded-md p-2 text-left sm:h-20 ${light(k)}`,
+        `<span class="block text-sm font-semibold">${+k.slice(8)}</span><span class="block text-[11px] opacity-80">${n(k) || ''}</span>`)).join('')}
+    </div>`;
+    return days;
+  }
+
+  // GitHub-style: columns are weeks (Sun-Sat), cells scale to the card width
+  function grid(span: number) {
+    const from = t0 - (span - 1) * DAY;
+    const start = from - dow(from) * DAY;
+    const cols = Math.ceil((t0 - start) / DAY / 7 + 1 / 7);
+    const days: string[] = [];
+    let cells = '';
+    let labels = '';
+    let lastMonth = -1;
+    for (let c = 0; c < cols; c++) {
+      const m = new Date(start + (c * 7 + 6) * DAY).getUTCMonth();
+      labels += `<span class="text-[10px] text-muted">${m !== lastMonth && c * 7 * DAY + start >= from - 6 * DAY ? MONTHS[m] : ''}</span>`;
+      lastMonth = m;
+      for (let r = 0; r < 7; r++) {
+        const t = start + (c * 7 + r) * DAY;
+        if (t < from || t > t0) { cells += '<i></i>'; continue; }
+        const k = key(t);
+        days.push(k);
+        cells += cell(k, 'aspect-square w-full rounded-[2px]');
+      }
+    }
+    const tpl = `grid-template-columns:repeat(${cols},minmax(0,1fr));max-width:${cols * 22}px`;
+    view.innerHTML = `<div class="flex gap-2">
+      <div class="grid grid-rows-7 gap-[2px] pt-[18px] text-[10px] text-muted" aria-hidden="true">${WD.map((w) => `<span class="flex items-center">${w}</span>`).join('')}</div>
+      <div class="min-w-0 flex-1"><div class="grid gap-[2px]" style="${tpl}">${labels}</div>
+      <div class="mt-1 grid grid-flow-col grid-rows-7 gap-[2px]" style="${tpl}">${cells}</div></div></div>`;
+    return days;
+  }
+
+  function showDetail() {
+    const items = byDay[selected] ?? [];
+    root.querySelectorAll('[data-day]').forEach((b) => b.classList.toggle('ring-2', (b as HTMLElement).dataset.day === selected));
+    root.querySelectorAll('[data-day]').forEach((b) => b.classList.toggle('ring-brand', (b as HTMLElement).dataset.day === selected));
+    detail.innerHTML = `<p class="mb-2 font-medium">${selected.split('-').reverse().join('/')} <span class="font-normal text-muted">· ${plural(items.length)}</span></p>` +
+      (items.length
+        ? `<ul class="space-y-1">${items.map((i) => `<li><a href="${i.h}" class="hover:text-brand"><span class="chip">${KIND[i.k]}</span> ${esc(i.t)}</a></li>`).join('')}</ul>`
+        : '<p class="text-xs text-muted">Nada registrado neste dia.</p>');
+  }
+
+  function setRange(r: string) {
+    const days = r === 'week' ? week() : r === 'month' ? month() : grid(Number(r));
+    root.querySelector('[data-total]')!.textContent = String(days.reduce((s, k) => s + n(k), 0));
+    root.querySelectorAll<HTMLButtonElement>('[data-range]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.range === r)));
+    if (!days.includes(selected)) selected = days.includes(today) ? today : days[days.length - 1];
+    showDetail();
+  }
+
+  root.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    const range = t.closest<HTMLElement>('[data-range]');
+    const day = t.closest<HTMLElement>('[data-day]');
+    if (range) setRange(range.dataset.range!);
+    else if (day) { selected = day.dataset.day!; showDetail(); }
+  });
+  setRange('365');
+</script>

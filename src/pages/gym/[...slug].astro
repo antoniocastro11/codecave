@@ -1,0 +1,25 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import { fmt } from '../../lib/utils';
+
+export async function getStaticPaths() {
+  return (await getCollection('gym')).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+---
+<Layout title={d.title}>
+  <a href="/gym/" class="text-xs text-brand">← Gym</a>
+  <article class="mx-auto mt-6 max-w-4xl">
+    <p class="eyebrow">{d.platform} · {d.language}</p>
+    <h1 class="mt-2 text-4xl font-bold tracking-tight">{d.title}</h1>
+    <p class="mt-4 flex flex-wrap items-center gap-2 text-xs text-muted">
+      {fmt(d.date, { dateStyle: 'long' })}
+      {d.tags.map((t) => <span class="chip">{t}</span>)}
+      {d.url && <a href={d.url} target="_blank" rel="noopener noreferrer" class="text-brand">Abrir problema ↗</a>}
+    </p>
+    <div class="prose prose-invert 2xl:prose-lg mt-8 max-w-none"><Content /></div>
+  </article>
+</Layout>

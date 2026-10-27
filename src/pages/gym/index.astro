@@ -1,0 +1,39 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+
+// number = position by date (oldest = 001)
+const rows = (await getCollection('gym')).sort((a, b) => +a.data.date - +b.data.date).map((e, i) => ({ e, n: String(i + 1).padStart(3, '0') }));
+const platforms = [...new Set(rows.map((r) => r.e.data.platform))];
+---
+<Layout title="Gym">
+  <PageHeader eyebrow="Prática que transforma" title="Gym." lead="Um espaço para treinar a lógica e colecionar novas maneiras de resolver." meta={`${rows.length} exercícios`} />
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-5">
+    <div class="flex flex-wrap gap-2">
+      <button class="btn" data-filter="" aria-pressed="true">Todos</button>
+      {platforms.map((p) => <button class="btn" data-filter={p} aria-pressed="false">{p}</button>)}
+    </div>
+    <input data-search type="search" placeholder="Buscar um exercício…" class="w-56 input" />
+  </div>
+  <div class="card overflow-x-auto">
+    <table class="w-full min-w-[640px] text-left text-sm">
+      <thead class="border-b border-line bg-canvas text-xs text-muted">
+        <tr><th class="p-4 font-normal">Exercício</th><th class="font-normal">Temas</th><th class="font-normal">Plataforma</th><th class="font-normal">Linguagem</th><th></th></tr>
+      </thead>
+      <tbody>
+        {rows.map(({ e, n }) => (
+          <tr data-item data-cat={e.data.platform} data-text={[e.data.title, e.data.language, e.data.platform, ...e.data.tags].join(' ').toLowerCase()} class="border-b border-line last:border-0 hover:bg-canvas">
+            <td class="p-4"><a href={`/gym/${e.id}/`} class="block"><span class="mr-3 text-xs text-brand">{n}</span><b class="font-semibold">{e.data.title}</b></a></td>
+            <td class="text-xs text-muted">{e.data.tags.join(', ')}</td>
+            <td class="text-xs">{e.data.platform}</td>
+            <td class="font-mono text-xs text-muted">{e.data.language}</td>
+            <td class="pr-4 text-right">{e.data.url ? <a href={e.data.url} target="_blank" rel="noopener noreferrer" title="Abrir no site" class="text-muted hover:text-brand">↗</a> : null}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p data-empty hidden class="py-10 text-center text-sm text-muted">Nada encontrado.</p>
+  <script>import '../../scripts/filter';</script>
+</Layout>

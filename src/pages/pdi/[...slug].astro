@@ -1,0 +1,34 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import { fmt, priorityLabel, progress, statusLabel } from '../../lib/utils';
+
+export async function getStaticPaths() {
+  return (await getCollection('pdi')).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const p = progress(d.steps);
+---
+<Layout title={d.title}>
+  <a href="/pdi/" class="text-xs text-brand">← Meu PDI</a>
+  <article class="mx-auto mt-6 max-w-4xl">
+    <p class="eyebrow">{d.category ?? 'Meta'}</p>
+    <h1 class="mt-2 text-4xl font-bold tracking-tight">{d.title}</h1>
+    <p class="mt-4 flex flex-wrap gap-2 text-xs text-muted">
+      <span class="chip">{statusLabel[d.status]}</span><span class="chip">Prioridade {priorityLabel[d.priority]}</span>
+      {d.targetDate && <span>Até {fmt(d.targetDate, { dateStyle: 'long' })}</span>}
+    </p>
+    {p.total > 0 && (
+      <div class="card mt-6 p-5">
+        <ul class="space-y-2 text-sm">
+          {d.steps!.map((s) => <li class="flex items-center gap-2"><input type="checkbox" checked={s.done} disabled class="accent-brand" /><span class:list={[s.done && 'text-muted line-through']}>{s.text}</span></li>)}
+        </ul>
+        <div class="bar mt-4"><i style={`width:${(p.done / p.total) * 100}%`} /></div>
+        <p class="mt-1 text-[11px] text-muted">{p.done} de {p.total} etapas</p>
+      </div>
+    )}
+    <div class="prose prose-invert 2xl:prose-lg mt-8 max-w-none"><Content /></div>
+  </article>
+</Layout>

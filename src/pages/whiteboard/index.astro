@@ -1,0 +1,25 @@
+---
+import { readdir, readFile, stat } from 'node:fs/promises';
+import { join } from 'node:path';
+import Layout from '../../layouts/Layout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import WhiteboardGallery from '../../components/WhiteboardGallery';
+import { CONTENT_DIR } from '../../lib/contentDir';
+
+const dir = join(CONTENT_DIR, 'whiteboards');
+const files = (await readdir(dir).catch(() => [] as string[])).filter((f) => /\.(excalidraw|json)$/.test(f));
+const boards: { name: string; mtime: number; data: any }[] = [];
+for (const f of files) {
+  try {
+    boards.push({ name: f.replace(/\.(excalidraw|json)$/, ''), mtime: (await stat(join(dir, f))).mtimeMs, data: JSON.parse(await readFile(join(dir, f), 'utf8')) });
+  } catch {
+    console.warn(`[codecave] whiteboard inválido ignorado: ${f}`);
+  }
+}
+boards.sort((a, b) => b.mtime - a.mtime); // newest first
+---
+<Layout title="Whiteboards">
+  <PageHeader eyebrow="Ideias no papel" title="Whiteboards." lead="Diagramas Excalidraw da sua pasta de conteúdo." meta={`${boards.length} ${boards.length === 1 ? 'quadro' : 'quadros'}`} />
+  {boards.length === 0 && <p class="text-sm text-muted">Nenhum arquivo .excalidraw em <code>{dir}</code>.</p>}
+  <WhiteboardGallery client:only="react" boards={boards} />
+</Layout>

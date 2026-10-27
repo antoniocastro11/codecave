@@ -1,0 +1,40 @@
+---
+import '../styles/global.css';
+interface Props { title: string }
+const { title } = Astro.props;
+const path = Astro.url.pathname;
+const nav = [
+  ['/', 'Início'],
+  ['/study/', 'Estudo'],
+  ['/gym/', 'Gym'],
+  ['/pdi/', 'PDI'],
+  ['/whiteboard/', 'Whiteboards'],
+];
+---
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{title} · codecave</title>
+  </head>
+  <body>
+    <header class="sticky top-0 z-40 border-b border-line bg-canvas/70 backdrop-blur-xl">
+      <nav class="mx-auto flex max-w-[1600px] items-center gap-1 px-6 py-2.5 text-sm">
+        <a href="/" class="mr-4 flex items-center gap-2 font-mono font-semibold tracking-tight text-ink">
+          <span class="size-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px] shadow-emerald-400/70" title="online"></span>codecave
+        </a>
+        {nav.slice(1).map(([href, label]) => (
+          <a href={href} class:list={['rounded-md px-3 py-1.5 transition hover:text-ink', path.startsWith(href) ? 'bg-brand-soft text-brand' : 'text-muted']}>{label}</a>
+        ))}
+        <span class="ml-auto hidden items-center gap-2 rounded-md border border-line bg-surface px-2.5 py-1 font-mono text-xs text-muted sm:flex" title="Em breve">
+          Buscar <kbd class="rounded border border-line px-1 text-[10px]">⌘K</kbd>
+        </span>
+      </nav>
+    </header>
+    <main class="mx-auto max-w-[1600px] px-6 py-10">
+      <slot />
+    </main>
+  </body>
+</html>
