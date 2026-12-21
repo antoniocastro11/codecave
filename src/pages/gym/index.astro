@@ -1,17 +1,19 @@
 ---
-import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import EmptyState from '../../components/EmptyState.astro';
+import { entries } from '../../lib/entries';
+import FrontmatterTip from '../../components/FrontmatterTip.astro';
 import { CONTENT_DIR } from '../../lib/contentDir';
 
 // number = position by date (oldest = 001)
-const rows = (await getCollection('gym')).sort((a, b) => +a.data.date - +b.data.date).map((e, i) => ({ e, n: String(i + 1).padStart(3, '0') }));
+const rows = (await entries('gym')).sort((a, b) => +a.data.date - +b.data.date).map((e, i) => ({ e, n: String(i + 1).padStart(3, '0') }));
 const platforms = [...new Set(rows.map((r) => r.e.data.platform))];
 ---
 <Layout title="Gym">
-  <PageHeader eyebrow="Prática" title="Gym" lead="Exercícios de programação resolvidos, por plataforma e linguagem." meta={`${rows.length} exercícios`} />
+  <PageHeader title="Gym" lead="Exercícios de programação resolvidos, por plataforma e linguagem." meta={`${rows.length} exercícios`} />
   {rows.length === 0 ? <EmptyState title="Nenhum exercício ainda" hint="Crie um arquivo .md com title, platform, language, tags e date no frontmatter. Veja content-example/gym para o modelo." path={`${CONTENT_DIR}/gym`} /> : <>
+  <FrontmatterTip kind="gym" count={rows.filter((r) => r.e.bare).length} />
   <div class="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-5">
     <div class="flex flex-wrap gap-2">
       <button class="btn" data-filter="" aria-pressed="true">Todos</button>

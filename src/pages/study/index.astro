@@ -1,27 +1,36 @@
 ---
-import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import EmptyState from '../../components/EmptyState.astro';
-import { CONTENT_DIR } from '../../lib/contentDir';
+import { STUDY_DIR } from '../../lib/contentDir';
+import { entries } from '../../lib/entries';
+import FrontmatterTip from '../../components/FrontmatterTip.astro';
 import { fmt, readingTime } from '../../lib/utils';
 
-const notes = (await getCollection('study')).sort((a, b) => +b.data.updatedAt - +a.data.updatedAt);
+const notes = (await entries('study')).sort((a, b) => +b.data.updatedAt - +a.data.updatedAt);
 const cats = [...new Set(notes.map((n) => n.data.category))].sort();
 ---
 <Layout title="Caderno">
-  <PageHeader eyebrow="Estudo" title="Caderno" lead="Notas de estudo organizadas por categoria." meta={`${notes.length} ${notes.length === 1 ? 'nota' : 'notas'}`} />
-  {notes.length === 0 ? <EmptyState title="Nenhuma nota ainda" hint="Crie um arquivo .md com title, category, tags e updatedAt no frontmatter. Veja content-example/study para o modelo." path={`${CONTENT_DIR}/study`} /> : <>
+  <PageHeader title="Caderno" lead="Notas de estudo organizadas por categoria." meta={`${notes.length} ${notes.length === 1 ? 'nota' : 'notas'}`} />
+  {notes.length === 0 ? <EmptyState title="Nenhuma nota ainda" hint="Crie um arquivo .md com title, category, tags e updatedAt no frontmatter. Veja content-example/study para o modelo." path={STUDY_DIR} /> : <>
+  <FrontmatterTip kind="study" count={notes.filter((n) => n.bare).length} />
   <div class="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-5">
     <div class="flex flex-wrap gap-2">
       <button class="btn" data-filter="" aria-pressed="true">Todas</button>
       {cats.map((c) => <button class="btn" data-filter={c} aria-pressed="false">{c}</button>)}
     </div>
+    <div class="flex flex-wrap items-center gap-3">
+    <select data-sort aria-label="Ordenar" class="input">
+      <option value="date-desc">Mais recentes</option>
+      <option value="date-asc">Mais antigas</option>
+      <option value="title">Título (A–Z)</option>
+    </select>
     <input data-search type="search" placeholder="Buscar por título ou tag" class="w-56 input" />
+    </div>
   </div>
   <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
     {notes.map((n) => (
-      <a href={`/study/${n.id}/`} data-item data-cat={n.data.category}
+      <a href={`/study/${n.id}/`} data-item data-cat={n.data.category} data-title={n.data.title} data-date={n.data.updatedAt.toISOString()}
          data-text={[n.data.title, n.data.description, ...n.data.tags].join(' ').toLowerCase()}
          class="card block p-5 transition hover:border-brand">
         <p class="text-[11px] font-medium text-brand">{n.data.category}</p>
