@@ -35,7 +35,9 @@ Abra **http://localhost:48080** (porta configurável com `PORT` no `.env`).
 - **prod**: build + nginx. O container vigia `CONTENT_DIR` (a cada 10 s, `WATCH_INTERVAL`) e **refaz o build sozinho** quando um arquivo muda (ou quando o dia vira). Se o build falhar, o site anterior continua no ar e o erro aparece em `docker logs codecave`. Usa `restart: unless-stopped`, então sobe junto com o Docker após reboot.
 - **dev**: `docker compose --profile dev up` serve em http://localhost:4321 com hot reload.
 
-Sem `CONTENT_DIR`, o app usa `content-example/`.
+`CONTENT_DIR` aceita qualquer pasta: se tiver `study/` e/ou `gym/` dentro, usa essa estrutura; senão lê a própria pasta (e subpastas) como notas de estudo. Sem `CONTENT_DIR`, o app usa `content-example/`. O `.env` é lido também em `npm run dev` e `npm run build`.
+
+O frontmatter é opcional: sem ele, o título vem do primeiro `# título` (ou do nome do arquivo) e a data, da modificação do arquivo. O app mostra um aviso nas listas recomendando adicioná-lo.
 
 ### Sincronizar notas de outra máquina
 

@@ -1,10 +1,11 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
+import { entries } from '../../lib/entries';
 import Layout from '../../layouts/Layout.astro';
 import { fmt, readingTime } from '../../lib/utils';
 
 export async function getStaticPaths() {
-  return (await getCollection('study')).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+  return (await entries('study')).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
 }
 const { entry } = Astro.props;
 const { Content } = await render(entry);

@@ -1,10 +1,10 @@
 ---
-import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import ContributionBoard from '../components/ContributionBoard.astro';
+import { entries } from '../lib/entries';
 import { pl, readingTime, relative } from '../lib/utils';
 
-const [study, gym] = await Promise.all([getCollection('study'), getCollection('gym')]);
+const [study, gym] = await Promise.all([entries('study'), entries('gym')]);
 const latest = [...study].sort((a, b) => +b.data.updatedAt - +a.data.updatedAt).slice(0, 3);
 const stats = [
   ['Caderno', study.length, pl(study.length, 'nota', 'notas'), `${new Set(study.map((n) => n.data.category)).size} categorias`],

@@ -1,8 +1,8 @@
 ---
-import { getCollection } from 'astro:content';
+import { entries } from '../lib/entries';
 import { dayKey } from '../lib/utils';
 
-const [study, gym] = await Promise.all([getCollection('study'), getCollection('gym')]);
+const [study, gym] = await Promise.all([entries('study'), entries('gym')]);
 
 // day -> [{ t: title, h: href, k: kind }]
 const byDay: Record<string, { t: string; h: string; k: string }[]> = {};

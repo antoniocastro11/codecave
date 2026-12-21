@@ -1,0 +1,14 @@
+---
+interface Props { count: number; kind: 'study' | 'gym' }
+const { count, kind } = Astro.props;
+const example = kind === 'study'
+  ? 'title: Título da nota\ncategory: Desenvolvimento\ntags: [react, hooks]\nupdatedAt: 2026-10-09'
+  : 'title: Valid Parentheses\nplatform: LeetCode\nlanguage: Python\ntags: [stack]\ndate: 2026-10-09';
+---
+{count > 0 && (
+  <details class="card mb-6 p-4 text-xs text-muted">
+    <summary class="cursor-pointer text-ink">{count} {count === 1 ? 'arquivo sem' : 'arquivos sem'} frontmatter completo</summary>
+    <p class="mt-3">Título, data e categoria foram deduzidos do arquivo. Para organizar e filtrar melhor, adicione no topo de cada arquivo:</p>
+    <pre class="meta mt-2 rounded-md border border-line p-3">---{'\n'}{example}{'\n'}---</pre>
+  </details>
+)}

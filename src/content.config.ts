@@ -1,31 +1,34 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { CONTENT_DIR } from './lib/contentDir';
+import { GYM_DIR, STUDY_DIR } from './lib/contentDir';
 
-const loader = (dir: string) =>
-  glob({ pattern: '**/*.{md,mdx}', base: `${CONTENT_DIR}/${dir}` });
+const loader = (base: string | null) =>
+  base
+    ? glob({ pattern: ['**/*.{md,mdx}', '!**/node_modules/**', '!**/.*/**'], base })
+    : { name: 'empty', load: async () => {} };
 
 const study = defineCollection({
-  loader: loader('study'),
+  loader: loader(STUDY_DIR),
   schema: z.object({
-    title: z.string(),
+    // everything optional: notes without frontmatter still load (see lib/entries.ts for the fallbacks)
+    title: z.string().optional(),
     description: z.string().optional(),
-    category: z.string(),
-    tags: z.array(z.string()),
-    updatedAt: z.coerce.date(),
+    category: z.string().default('Sem categoria'),
+    tags: z.array(z.string()).default([]),
+    updatedAt: z.coerce.date().optional(),
   }),
 });
 
 const gym = defineCollection({
-  loader: loader('gym'),
+  loader: loader(GYM_DIR),
   schema: z.object({
-    title: z.string(),
-    platform: z.enum(['LeetCode', 'HackerRank', 'Beecrowd', 'Outro']),
+    title: z.string().optional(),
+    platform: z.enum(['LeetCode', 'HackerRank', 'Beecrowd', 'Outro']).default('Outro'),
     url: z.string().url().optional(),
-    language: z.string(),
-    tags: z.array(z.string()),
-    date: z.coerce.date(),
+    language: z.string().default('Outro'),
+    tags: z.array(z.string()).default([]),
+    date: z.coerce.date().optional(),
   }),
 });
 
