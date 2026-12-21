@@ -1,7 +1,7 @@
 # codecave
 
 Hub pessoal de aprendizado e produtividade. Self-hosted, privacy-first, open-source.
-Caderno, exercícios, PDI e whiteboards Excalidraw, tudo a partir de arquivos Markdown, com um dashboard de contribuições estilo GitHub.
+Caderno, exercícios e whiteboards Excalidraw, tudo a partir de arquivos Markdown, com um dashboard de contribuições estilo GitHub.
 
 **Stack:** Astro 7 · Tailwind 4 · TypeScript (strict) · React + MDX · Excalidraw · Docker
 
@@ -15,12 +15,11 @@ Assim você atualiza o app com `git pull` sem conflito com as notas, e baixa sua
 seu-repo-de-notas/
 ├── study/        *.md   title, description?, category, tags[], updatedAt
 ├── gym/          *.md   title, platform, url?, language, tags[], date
-├── pdi/          *.md   title, status, priority, targetDate?, category?, date?, steps?[]
 └── whiteboards/  *.excalidraw | *.json
 ```
 
 Veja `content-example/` para o frontmatter exato de cada tipo.
-O dashboard conta uma atividade por `updatedAt` (study), `date` (gym) e `date` (pdi).
+O dashboard conta uma atividade por `updatedAt` (study) e `date` (gym).
 
 ## Rodar (Docker)
 

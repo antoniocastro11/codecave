@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import { dayKey } from '../lib/utils';
 
-const [study, gym, pdi] = await Promise.all([getCollection('study'), getCollection('gym'), getCollection('pdi')]);
+const [study, gym] = await Promise.all([getCollection('study'), getCollection('gym')]);
 
 // day -> [{ t: title, h: href, k: kind }]
 const byDay: Record<string, { t: string; h: string; k: string }[]> = {};
@@ -10,14 +10,13 @@ const add = (d: Date | undefined, k: string, id: string, t: string) =>
   d && (byDay[dayKey(d)] ??= []).push({ t, h: `/${k}/${id}/`, k });
 study.forEach((e) => add(e.data.updatedAt, 'study', e.id, e.data.title));
 gym.forEach((e) => add(e.data.date, 'gym', e.id, e.data.title));
-pdi.forEach((e) => add(e.data.date, 'pdi', e.id, e.data.title));
 
 const payload = JSON.stringify({ today: dayKey(new Date()), byDay }).replace(/</g, '\\u003c');
 const ranges = [['week', 'Semana'], ['month', 'Mês'], ['90', 'Trimestre'], ['180', 'Semestre'], ['365', 'Ano']];
 ---
 <section class="card p-5" data-board>
   <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-    <p class="text-sm"><b>Um registro de constância.</b> <span class="text-muted">Cada quadrado, uma descoberta.</span></p>
+    <p class="text-sm"><b>Atividade por dia</b> <span class="text-muted">Notas e exercícios criados ou atualizados.</span></p>
     <div class="flex gap-1.5" role="group" aria-label="Intervalo">
       {ranges.map(([v, l]) => <button type="button" class="btn" data-range={v} aria-pressed={v === '365'}>{l}</button>)}
     </div>
@@ -26,7 +25,7 @@ const ranges = [['week', 'Semana'], ['month', 'Mês'], ['90', 'Trimestre'], ['18
   <div data-view></div>
 
   <div class="mt-4 flex items-center justify-between text-[11px] text-muted">
-    <span><span data-total>0</span> atividades · o importante é continuar.</span>
+    <span><span data-total>0</span> atividades no período</span>
     <span class="flex items-center gap-1">Menos
       {[0, 1, 2, 3, 4].map((l) => <i class="inline-block size-2.5 rounded-[2px]" style={`background: var(--lvl-${l})`} />)}
       Mais</span>
@@ -52,20 +51,20 @@ const ranges = [['week', 'Semana'], ['month', 'Mês'], ['90', 'Trimestre'], ['18
   const dow = (t: number) => new Date(t).getUTCDay();
   const WD = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
   const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
-  const KIND: Record<string, string> = { study: 'Estudo', gym: 'Gym', pdi: 'PDI' };
+  const KIND: Record<string, string> = { study: 'Estudo', gym: 'Gym' };
   const plural = (c: number) => `${c} atividade${c === 1 ? '' : 's'}`;
   let selected = today;
 
   // one clickable cell; `inner` is the visible content
   const cell = (k: string, cls: string, inner = '') =>
-    `<button type="button" data-day="${k}" title="${plural(n(k))} em ${k}" class="${cls}" style="background:var(--lvl-${level(n(k))})">${inner}</button>`;
+    `<button type="button" data-day="${k}" title="${plural(n(k))} em ${k}" class="transition hover:brightness-125 ${cls}" style="background:var(--lvl-${level(n(k))})">${inner}</button>`;
   const light = (k: string) => (level(n(k)) >= 3 ? 'text-canvas' : 'text-ink');
 
   function week() {
     const start = t0 - dow(t0) * DAY;
     const days = Array.from({ length: 7 }, (_, i) => key(start + i * DAY));
     view.innerHTML = `<div class="grid grid-cols-7 gap-2 sm:gap-3">${days
-      .map((k, i) => cell(k, `rounded-xl p-3 text-left sm:p-4 ${light(k)}`,
+      .map((k, i) => cell(k, `rounded-md p-3 text-left sm:p-4 ${light(k)}`,
         `<span class="block text-[11px] opacity-70">${WD[i]}</span><span class="block text-2xl font-bold">${+k.slice(8)}</span><span class="block text-[11px]">${plural(n(k))}</span>`))
       .join('')}</div>`;
     return days;
@@ -121,7 +120,7 @@ const ranges = [['week', 'Semana'], ['month', 'Mês'], ['90', 'Trimestre'], ['18
     detail.innerHTML = `<p class="mb-2 font-medium">${selected.split('-').reverse().join('/')} <span class="font-normal text-muted">· ${plural(items.length)}</span></p>` +
       (items.length
         ? `<ul class="space-y-1">${items.map((i) => `<li><a href="${i.h}" class="hover:text-brand"><span class="chip">${KIND[i.k]}</span> ${esc(i.t)}</a></li>`).join('')}</ul>`
-        : '<p class="text-xs text-muted">Nada registrado neste dia.</p>');
+        : '<p class="text-xs text-muted">Nenhuma atividade neste dia. Crie ou atualize um arquivo com esta data no frontmatter.</p>');
   }
 
   function setRange(r: string) {

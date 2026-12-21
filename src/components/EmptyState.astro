@@ -1,0 +1,9 @@
+---
+interface Props { title: string; hint: string; path: string }
+const { title, hint, path } = Astro.props;
+---
+<div class="card border-dashed p-8 text-center">
+  <p class="font-medium">{title}</p>
+  <p class="mx-auto mt-2 max-w-md text-xs text-muted">{hint}</p>
+  <p class="mt-4 text-xs text-muted">Pasta: <code class="meta rounded-sm border border-line bg-surface px-1.5 py-0.5">{path}</code></p>
+</div>

@@ -10,7 +10,7 @@ const { entry } = Astro.props;
 const { Content } = await render(entry);
 ---
 <Layout title={entry.data.title}>
-  <a href="/study/" class="text-xs text-brand">← Caderno</a>
+  <a href="/study/" class="text-xs text-brand hover:underline">Voltar para Caderno</a>
   <article class="mx-auto mt-6 max-w-4xl">
     <p class="eyebrow">{entry.data.category}</p>
     <h1 class="mt-2 text-4xl font-bold tracking-tight">{entry.data.title}</h1>

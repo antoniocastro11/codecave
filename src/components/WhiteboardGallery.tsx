@@ -6,7 +6,7 @@ interface Board { name: string; data: { elements?: any[]; appState?: Record<stri
 let lib: Promise<typeof import('@excalidraw/excalidraw')> | undefined;
 const excalidraw = () => (lib ??= import('@excalidraw/excalidraw/index.css').then(() => import('@excalidraw/excalidraw')));
 
-const appState = (b: Board) => ({ ...b.data.appState, viewBackgroundColor: '#ffffff', collaborators: [] }) as any;
+const appState = (b: Board) => ({ ...b.data.appState, viewBackgroundColor: '#f5efe3', collaborators: [] }) as any;
 
 function Preview({ board }: { board: Board }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -26,7 +26,7 @@ function Preview({ board }: { board: Board }) {
     });
     return () => { live = false; };
   }, [board]);
-  return <div ref={ref} className="h-56 bg-white p-2" />;
+  return <div ref={ref} className="h-56 bg-[#f5efe3] p-2" />;
 }
 
 function Full({ board, onClose }: { board: Board; onClose: () => void }) {

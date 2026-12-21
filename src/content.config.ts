@@ -29,17 +29,4 @@ const gym = defineCollection({
   }),
 });
 
-const pdi = defineCollection({
-  loader: loader('pdi'),
-  schema: z.object({
-    title: z.string(),
-    targetDate: z.coerce.date().optional(),
-    status: z.enum(['In Progress', 'Completed', 'Backlog']),
-    priority: z.enum(['High', 'Medium', 'Low']),
-    category: z.string().optional(),
-    date: z.coerce.date().optional(),
-    steps: z.array(z.object({ text: z.string(), done: z.boolean() })).optional(),
-  }),
-});
-
-export const collections = { study, gym, pdi };
+export const collections = { study, gym };

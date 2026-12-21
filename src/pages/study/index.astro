@@ -2,19 +2,22 @@
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import PageHeader from '../../components/PageHeader.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import { CONTENT_DIR } from '../../lib/contentDir';
 import { fmt, readingTime } from '../../lib/utils';
 
 const notes = (await getCollection('study')).sort((a, b) => +b.data.updatedAt - +a.data.updatedAt);
 const cats = [...new Set(notes.map((n) => n.data.category))].sort();
 ---
 <Layout title="Caderno">
-  <PageHeader eyebrow="Conhecimento que fica" title="Caderno." lead="Ideias conectadas, descobertas registradas. Seu acervo em construção." meta={`${notes.length} notas no caderno`} />
+  <PageHeader eyebrow="Estudo" title="Caderno" lead="Notas de estudo organizadas por categoria." meta={`${notes.length} ${notes.length === 1 ? 'nota' : 'notas'}`} />
+  {notes.length === 0 ? <EmptyState title="Nenhuma nota ainda" hint="Crie um arquivo .md com title, category, tags e updatedAt no frontmatter. Veja content-example/study para o modelo." path={`${CONTENT_DIR}/study`} /> : <>
   <div class="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-5">
     <div class="flex flex-wrap gap-2">
       <button class="btn" data-filter="" aria-pressed="true">Todas</button>
       {cats.map((c) => <button class="btn" data-filter={c} aria-pressed="false">{c}</button>)}
     </div>
-    <input data-search type="search" placeholder="Buscar uma nota…" class="w-56 input" />
+    <input data-search type="search" placeholder="Buscar por título ou tag" class="w-56 input" />
   </div>
   <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
     {notes.map((n) => (
@@ -29,6 +32,7 @@ const cats = [...new Set(notes.map((n) => n.data.category))].sort();
       </a>
     ))}
   </div>
-  <p data-empty hidden class="py-10 text-center text-sm text-muted">Nada encontrado.</p>
+  <p data-empty hidden class="py-10 text-center text-sm text-muted">Nenhum resultado. <button type="button" data-clear class="text-brand hover:underline">Limpar filtros</button></p>
+  </>}
   <script>import '../../scripts/filter';</script>
 </Layout>

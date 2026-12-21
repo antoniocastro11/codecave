@@ -24,3 +24,9 @@ buttons.forEach((b) =>
   }),
 );
 input?.addEventListener('input', apply);
+document.querySelector('[data-clear]')?.addEventListener('click', () => {
+  cat = '';
+  if (input) input.value = '';
+  buttons.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.filter === '')));
+  apply();
+});

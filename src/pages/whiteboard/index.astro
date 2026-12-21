@@ -3,6 +3,7 @@ import { readdir, readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import Layout from '../../layouts/Layout.astro';
 import PageHeader from '../../components/PageHeader.astro';
+import EmptyState from '../../components/EmptyState.astro';
 import WhiteboardGallery from '../../components/WhiteboardGallery';
 import { CONTENT_DIR } from '../../lib/contentDir';
 
@@ -19,7 +20,7 @@ for (const f of files) {
 boards.sort((a, b) => b.mtime - a.mtime); // newest first
 ---
 <Layout title="Whiteboards">
-  <PageHeader eyebrow="Ideias no papel" title="Whiteboards." lead="Diagramas Excalidraw da sua pasta de conteúdo." meta={`${boards.length} ${boards.length === 1 ? 'quadro' : 'quadros'}`} />
-  {boards.length === 0 && <p class="text-sm text-muted">Nenhum arquivo .excalidraw em <code>{dir}</code>.</p>}
+  <PageHeader eyebrow="Diagramas" title="Whiteboards" lead="Arquivos Excalidraw da pasta de conteúdo." meta={`${boards.length} ${boards.length === 1 ? 'quadro' : 'quadros'}`} />
+  {boards.length === 0 && <EmptyState title="Nenhum quadro ainda" hint="Exporte um diagrama do Excalidraw como .excalidraw e salve nesta pasta. Ele aparece aqui após o próximo build." path={dir} />}
   <WhiteboardGallery client:only="react" boards={boards} />
 </Layout>
