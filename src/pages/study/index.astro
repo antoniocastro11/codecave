@@ -2,6 +2,8 @@
 import Layout from '../../layouts/Layout.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import EmptyState from '../../components/EmptyState.astro';
+import FolderPicker from '../../components/FolderPicker.astro';
+import { resolve } from 'node:path';
 import { STUDY_DIR } from '../../lib/contentDir';
 import { entries } from '../../lib/entries';
 import FrontmatterTip from '../../components/FrontmatterTip.astro';
@@ -11,7 +13,9 @@ const notes = (await entries('study')).sort((a, b) => +b.data.updatedAt - +a.dat
 const cats = [...new Set(notes.map((n) => n.data.category))].sort();
 ---
 <Layout title="Caderno">
-  <PageHeader title="Caderno" lead="Notas de estudo organizadas por categoria." meta={`${notes.length} ${notes.length === 1 ? 'nota' : 'notas'}`} />
+  <PageHeader title="Caderno" lead="Notas de estudo organizadas por categoria." meta={`${notes.length} ${notes.length === 1 ? 'nota' : 'notas'}`}>
+    <FolderPicker compact setting="NOTES_DIR" label="Anotações" current={resolve(STUDY_DIR)} />
+  </PageHeader>
   {notes.length === 0 ? <EmptyState title="Nenhuma nota ainda" hint="Crie um arquivo .md com title, category, tags e updatedAt no frontmatter. Veja content-example/study para o modelo." path={STUDY_DIR} /> : <>
   <FrontmatterTip kind="study" count={notes.filter((n) => n.bare).length} />
   <div class="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-5">

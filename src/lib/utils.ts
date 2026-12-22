@@ -5,7 +5,6 @@ export const pl = (n: number, one: string, many: string) => (n === 1 ? one : man
 
 export const readingTime = (body = '') => Math.max(1, Math.round(body.split(/\s+/).length / 200));
 
-// dates in frontmatter are parsed as UTC midnight, so format in UTC
 export const fmt = (d: Date, opts: Intl.DateTimeFormatOptions = { day: '2-digit', month: 'short' }) =>
   d.toLocaleDateString('pt-BR', { timeZone: 'UTC', ...opts }).replace('.', '');
 

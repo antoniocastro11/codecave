@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 
 interface Board { name: string; data: { elements?: any[]; appState?: Record<string, any>; files?: Record<string, any> } }
 
-// the Excalidraw bundle is heavy: load it on demand and share the promise
 let lib: Promise<typeof import('@excalidraw/excalidraw')> | undefined;
 const excalidraw = () => (lib ??= import('@excalidraw/excalidraw/index.css').then(() => import('@excalidraw/excalidraw')));
 
@@ -57,7 +56,6 @@ function Full({ board, onClose }: { board: Board; onClose: () => void }) {
 export default function WhiteboardGallery({ boards }: { boards: Board[] }) {
   const [open, setOpen] = useState<string | null>(null);
 
-  // ?board=name makes the fullscreen view linkable
   useEffect(() => {
     const read = () => setOpen(new URLSearchParams(location.search).get('board'));
     read();

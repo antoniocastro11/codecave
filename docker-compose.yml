@@ -1,26 +1,28 @@
-# Dev:  docker compose --profile dev up
-# Prod: docker compose --profile prod up -d --build
 services:
   dev:
     profiles: [dev]
     build: { context: ., target: dev }
-    ports: ["4321:4321"]
-    volumes:
-      - ${CONTENT_DIR:-./content-example}:/content
-      - ./src:/app/src
-      - ./public:/app/public
-    environment:
-      CHOKIDAR_USEPOLLING: "true"
-      CAVE_DWELLER: ${CAVE_DWELLER:-}
-
-  prod:
-    profiles: [prod]
-    build: { context: ., target: prod }
-    container_name: codecave
-    restart: unless-stopped   # comes back after reboot, like any self-hosted service
-    ports: ["${PORT:-48080}:80"]
+    ports: ["127.0.0.1:4321:4321"]
     volumes:
       - ${CONTENT_DIR:-./content-example}:/content:ro
+      - ${BROWSE_ROOT:-${HOME}}:${BROWSE_ROOT:-${HOME}}:ro
+      - ./.env:/config/.env
+      - ./src:/app/src
+      - ./public:/app/public
+      - ./server:/app/server
+    environment:
+      CHOKIDAR_USEPOLLING: "true"
+      BROWSE_ROOT: ${BROWSE_ROOT:-${HOME}}
+
+  prod:
+    build: { context: ., target: prod }
+    container_name: codecave
+    restart: unless-stopped
+    ports: ["${BIND:-127.0.0.1}:${PORT:-48080}:80"]
+    volumes:
+      - ${CONTENT_DIR:-./content-example}:/content:ro
+      - ${BROWSE_ROOT:-${HOME}}:${BROWSE_ROOT:-${HOME}}:ro
+      - ./.env:/config/.env
     environment:
       WATCH_INTERVAL: ${WATCH_INTERVAL:-10}
-      CAVE_DWELLER: ${CAVE_DWELLER:-}
+      BROWSE_ROOT: ${BROWSE_ROOT:-${HOME}}

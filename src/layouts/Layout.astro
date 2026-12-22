@@ -5,8 +5,8 @@ const { title } = Astro.props;
 const path = Astro.url.pathname;
 const nav = [
   ['/', 'Início'],
-  ['/study/', 'Estudo'],
-  ['/gym/', 'Gym'],
+  ['/study/', 'Caderno'],
+  ['/gym/', 'Exercícios'],
   ['/whiteboard/', 'Whiteboards'],
 ];
 ---
@@ -21,9 +21,14 @@ const nav = [
   <body>
     <header class="sticky top-0 z-40 border-b border-line bg-canvas">
       <nav class="mx-auto flex max-w-[1600px] items-center gap-1 px-6 py-2.5 text-sm">
-        <a href="/" class="mr-4 flex items-center gap-2 font-mono font-semibold tracking-tight text-ink">
-          <span class="size-1.5 rounded-full bg-lamp" title="online"></span>codecave
+        <a href="/" title="Ir para o início" aria-current={path === '/' ? 'page' : undefined}
+          class:list={['flex items-center gap-2 rounded-md border px-3 py-1.5 font-mono font-semibold tracking-tight text-ink transition hover:border-brand hover:bg-brand-soft', path === '/' ? 'border-brand/40 bg-brand-soft' : 'border-line bg-surface']}>
+          <svg viewBox="0 0 24 24" class="size-4 text-brand" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 20h20M3 20l2-8 4-6 4-2 5 4 3 12M8 20v-3a4 4 0 0 1 8 0v3" />
+          </svg>
+          codecave
         </a>
+        <span class="mx-3 h-5 w-px bg-line" aria-hidden="true"></span>
         {nav.slice(1).map(([href, label]) => (
           <a href={href} class:list={['rounded-md px-3 py-1.5 transition hover:text-ink', path.startsWith(href) ? 'bg-brand-soft text-brand' : 'text-muted']}>{label}</a>
         ))}

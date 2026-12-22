@@ -1,4 +1,3 @@
-// Generic list filter: buttons[data-filter] + input[data-search] over [data-item][data-cat][data-text]
 const items = [...document.querySelectorAll<HTMLElement>("[data-item]")];
 const buttons = [
   ...document.querySelectorAll<HTMLButtonElement>("[data-filter]"),

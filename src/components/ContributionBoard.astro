@@ -4,7 +4,6 @@ import { dayKey } from '../lib/utils';
 
 const [study, gym] = await Promise.all([entries('study'), entries('gym')]);
 
-// day -> [{ t: title, h: href, k: kind }]
 const byDay: Record<string, { t: string; h: string; k: string }[]> = {};
 const add = (d: Date | undefined, k: string, id: string, t: string) =>
   d && (byDay[dayKey(d)] ??= []).push({ t, h: `/${k}/${id}/`, k });
@@ -51,11 +50,10 @@ const ranges = [['week', 'Semana'], ['month', 'Mês'], ['90', 'Trimestre'], ['18
   const dow = (t: number) => new Date(t).getUTCDay();
   const WD = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
   const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
-  const KIND: Record<string, string> = { study: 'Estudo', gym: 'Gym' };
+  const KIND: Record<string, string> = { study: 'Caderno', gym: 'Exercícios' };
   const plural = (c: number) => `${c} atividade${c === 1 ? '' : 's'}`;
   let selected = today;
 
-  // one clickable cell; `inner` is the visible content
   const cell = (k: string, cls: string, inner = '') =>
     `<button type="button" data-day="${k}" title="${plural(n(k))} em ${k}" class="transition hover:brightness-125 ${cls}" style="background:var(--lvl-${level(n(k))})">${inner}</button>`;
   const light = (k: string) => (level(n(k)) >= 3 ? 'text-canvas' : 'text-ink');
@@ -84,7 +82,6 @@ const ranges = [['week', 'Semana'], ['month', 'Mês'], ['90', 'Trimestre'], ['18
     return days;
   }
 
-  // GitHub-style: columns are weeks (Sun-Sat), cells scale to the card width
   function grid(span: number) {
     const from = t0 - (span - 1) * DAY;
     const start = from - dow(from) * DAY;

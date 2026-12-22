@@ -1,17 +1,20 @@
+import { relative, resolve } from 'node:path';
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { GYM_DIR, STUDY_DIR } from './lib/contentDir';
 
-const loader = (base: string | null) =>
+const nested = GYM_DIR ? relative(resolve(STUDY_DIR), resolve(GYM_DIR)) : '';
+const skipGym = nested && !nested.startsWith('..') ? [`!${nested}/**`] : [];
+
+const loader = (base: string | null, skip: string[] = []) =>
   base
-    ? glob({ pattern: ['**/*.{md,mdx}', '!**/node_modules/**', '!**/.*/**'], base })
+    ? glob({ pattern: ['**/*.{md,mdx}', '!**/node_modules/**', '!**/.*/**', ...skip], base })
     : { name: 'empty', load: async () => {} };
 
 const study = defineCollection({
-  loader: loader(STUDY_DIR),
+  loader: loader(STUDY_DIR, skipGym),
   schema: z.object({
-    // everything optional: notes without frontmatter still load (see lib/entries.ts for the fallbacks)
     title: z.string().optional(),
     description: z.string().optional(),
     category: z.string().default('Sem categoria'),

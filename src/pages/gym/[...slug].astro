@@ -1,5 +1,6 @@
 ---
 import { render } from 'astro:content';
+import { Code } from 'astro:components';
 import { entries } from '../../lib/entries';
 import Layout from '../../layouts/Layout.astro';
 import { fmt } from '../../lib/utils';
@@ -8,11 +9,11 @@ export async function getStaticPaths() {
   return (await entries('gym')).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
 }
 const { entry } = Astro.props;
-const { Content } = await render(entry);
+const Content = entry.lang ? null : (await render(entry)).Content;
 const d = entry.data;
 ---
 <Layout title={d.title}>
-  <a href="/gym/" class="text-xs text-brand hover:underline">Voltar para Gym</a>
+  <a href="/gym/" class="text-xs text-brand hover:underline">Voltar para Exercícios</a>
   <article class="mx-auto mt-6 max-w-4xl">
     <p class="eyebrow">{d.platform} · {d.language}</p>
     <h1 class="mt-2 text-4xl font-bold tracking-tight">{d.title}</h1>
@@ -21,6 +22,8 @@ const d = entry.data;
       {d.tags.map((t) => <span class="chip">{t}</span>)}
       {d.url && <a href={d.url} target="_blank" rel="noopener noreferrer" class="text-brand">Abrir problema</a>}
     </p>
-    <div class="prose prose-invert 2xl:prose-lg mt-8 max-w-none"><Content /></div>
+    <div class="prose prose-invert 2xl:prose-lg mt-8 max-w-none">
+      {Content ? <Content /> : <Code code={entry.body ?? ''} lang={entry.lang as any} theme="gruvbox-dark-medium" />}
+    </div>
   </article>
 </Layout>

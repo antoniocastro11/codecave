@@ -24,7 +24,6 @@
     "JetBrains Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
 }
 
-/* contribution board palette: moss greens on warm dark — swap to recolor */
 :root {
   --lvl-0: rgb(240 225 200 / 0.06);
   --lvl-1: #3a4226;
@@ -46,7 +45,7 @@ body {
   html {
     font-size: 112.5%;
   }
-} /* everything is rem-based: scale up on wide screens */
+}
 
 @layer components {
   .card {
@@ -55,6 +54,13 @@ body {
   a.card,
   button.card {
     @apply transition-colors duration-150 hover:bg-brand-soft;
+  }
+  .modal {
+    @apply m-auto rounded-2xl border border-line p-0 text-ink shadow-2xl shadow-black/60 backdrop:bg-black/70;
+    background: #25201a;
+  }
+  .btn-primary {
+    @apply rounded-md bg-brand px-3 py-1.5 font-mono text-xs font-medium text-canvas transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40;
   }
   .eyebrow {
     @apply font-mono text-[11px] font-medium text-brand;
@@ -115,7 +121,6 @@ main {
   }
 }
 
-/* reading pages */
 .prose {
   --tw-prose-body: #d6cab6;
   --tw-prose-headings: #f7efe0;

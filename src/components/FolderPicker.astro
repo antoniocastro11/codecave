@@ -1,0 +1,47 @@
+---
+interface Props { setting: 'NOTES_DIR' | 'GYM_DIR' | 'WHITEBOARDS_DIR'; label: string; current: string | null; compact?: boolean }
+const { setting, label, current, compact } = Astro.props;
+import { readEnv } from '../../server/settings.mjs';
+const value = readEnv()[setting] ?? '';
+---
+<div data-setting={setting} data-value={value} class:list={compact ? [] : ['flex flex-wrap items-center justify-between gap-3 p-4']}>
+  {compact ? (
+    <button type="button" class="btn" data-open title={`Trocar pasta: ${current ?? 'nenhuma escolhida'}`} aria-label={`Trocar pasta de ${label.toLowerCase()}`}>
+      <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+        <path d="M8 12h8l-2-2M16 15H8l2 2" />
+      </svg>
+    </button>
+  ) : (
+    <Fragment>
+      <div class="min-w-0">
+        <p class="text-sm font-medium">{label}</p>
+        <p class="mt-1 break-all font-mono text-xs text-muted">{current ?? 'Nenhuma pasta escolhida'}</p>
+      </div>
+      <button type="button" class="btn" data-open>{value ? 'Alterar pasta' : 'Escolher pasta'}</button>
+    </Fragment>
+  )}
+  <dialog class="modal w-[min(40rem,94vw)] font-sans text-base font-normal tracking-normal" aria-label={`Escolher pasta de ${label.toLowerCase()}`}>
+    <form data-form>
+      <div class="flex items-center justify-between gap-4 px-5 pt-4">
+        <h2 class="text-base font-semibold">Pasta de {label.toLowerCase()}</h2>
+        <button type="button" class="btn" data-close aria-label="Fechar">✕</button>
+      </div>
+      <nav data-path aria-label="Caminho" class="flex flex-wrap items-center gap-1 px-5 pt-3 font-mono text-xs text-muted"></nav>
+      <div class="px-5 py-3">
+        <input data-filter-dirs type="search" class="input w-full py-2" placeholder="Filtrar pastas…" aria-label="Filtrar pastas" />
+      </div>
+      <ul data-list class="h-72 overflow-y-auto border-y border-line bg-canvas/60 p-2 text-sm"></ul>
+      <p data-preview class="truncate px-5 pt-3 text-xs text-muted"></p>
+      <input type="hidden" name="value" />
+      <div class="flex items-center justify-between gap-3 px-5 pt-2 pb-4">
+        <p data-status role="status" class="text-xs text-lamp"></p>
+        <div class="flex shrink-0 gap-2">
+          <button type="button" class="btn" data-close>Cancelar</button>
+          <button type="submit" class="btn-primary">Usar esta pasta</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+</div>
+<script>import '../scripts/settings';</script>

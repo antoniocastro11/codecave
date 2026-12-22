@@ -3,23 +3,31 @@ import Layout from '../layouts/Layout.astro';
 import ContributionBoard from '../components/ContributionBoard.astro';
 import { entries } from '../lib/entries';
 import { pl, readingTime, relative } from '../lib/utils';
+import NameSetting from '../components/NameSetting.astro';
+import FolderPicker from '../components/FolderPicker.astro';
+import { readEnv } from '../../server/settings.mjs';
+import { BOARDS_DIR, GYM_DIR, STUDY_DIR } from '../lib/contentDir';
+import { resolve } from 'node:path';
 
 const [study, gym] = await Promise.all([entries('study'), entries('gym')]);
 const latest = [...study].sort((a, b) => +b.data.updatedAt - +a.data.updatedAt).slice(0, 3);
 const stats = [
   ['Caderno', study.length, pl(study.length, 'nota', 'notas'), `${new Set(study.map((n) => n.data.category)).size} categorias`],
-  ['Gym', gym.length, pl(gym.length, 'exercício', 'exercícios'), `${new Set(gym.map((e) => e.data.platform)).size} plataformas`],
+  ['Exercícios', gym.length, pl(gym.length, 'exercício', 'exercícios'), `${new Set(gym.map((e) => e.data.platform)).size} plataformas`],
 ] as const;
 const shortcuts = [
   ['/study/', 'Caderno', 'Notas de estudo por categoria e tag.', `${study.length} ${pl(study.length, 'nota', 'notas')}`],
-  ['/gym/', 'Gym', 'Exercícios de programação por plataforma.', `${gym.length} ${pl(gym.length, 'exercício', 'exercícios')}`],
+  ['/gym/', 'Exercícios', 'Exercícios de programação por plataforma.', `${gym.length} ${pl(gym.length, 'exercício', 'exercícios')}`],
 ] as const;
-const name = process.env.CAVE_DWELLER?.trim() || 'explorador';
+const name = readEnv().CAVE_DWELLER?.trim() || 'explorador';
 const d = new Date().toLocaleDateString('pt-BR', { dateStyle: 'full' });
 const today = d[0].toUpperCase() + d.slice(1);
 ---
 <Layout title="Início">
-  <h1 class="mt-3 text-5xl font-bold tracking-tight">Olá, {name}</h1>
+  <div class="mt-3 flex flex-wrap items-end justify-between gap-3">
+    <h1 class="text-5xl font-bold tracking-tight">Olá, {name}</h1>
+    <NameSetting />
+  </div>
   <p class="mt-3 text-xs text-muted">{today}</p>
 
   <section class="card mt-8 grid grid-cols-2 divide-line p-2 lg:grid-cols-2 lg:divide-x">
@@ -56,6 +64,13 @@ const today = d[0].toUpperCase() + d.slice(1);
         ))}
       </ul>}
     </div>
+  </section>
+
+  <h2 class="mt-10 mb-4 font-semibold">Suas pastas</h2>
+  <section class="card divide-y divide-line">
+    <FolderPicker setting="NOTES_DIR" label="Anotações" current={resolve(STUDY_DIR)} />
+    <FolderPicker setting="GYM_DIR" label="Exercícios" current={GYM_DIR && resolve(GYM_DIR)} />
+    <FolderPicker setting="WHITEBOARDS_DIR" label="Whiteboards" current={resolve(BOARDS_DIR)} />
   </section>
 
   <h2 class="mt-10 mb-4 font-semibold">Atividade nos últimos 12 meses</h2>

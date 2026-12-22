@@ -1,7 +1,3 @@
-import { existsSync } from "node:fs";
+import { contentDirs } from "../../server/settings.mjs";
 
-export const CONTENT_DIR = process.env.CONTENT_DIR ?? "./content-example";
-export const STRUCTURED =
-  existsSync(`${CONTENT_DIR}/study`) || existsSync(`${CONTENT_DIR}/gym`);
-export const STUDY_DIR = STRUCTURED ? `${CONTENT_DIR}/study` : CONTENT_DIR;
-export const GYM_DIR = STRUCTURED ? `${CONTENT_DIR}/gym` : null;
+export const { root: CONTENT_DIR, study: STUDY_DIR, gym: GYM_DIR, boards: BOARDS_DIR } = contentDirs();

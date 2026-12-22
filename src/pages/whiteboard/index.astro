@@ -5,22 +5,28 @@ import Layout from '../../layouts/Layout.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import EmptyState from '../../components/EmptyState.astro';
 import WhiteboardGallery from '../../components/WhiteboardGallery';
-import { CONTENT_DIR } from '../../lib/contentDir';
+import FolderPicker from '../../components/FolderPicker.astro';
+import { resolve } from 'node:path';
+import { BOARDS_DIR } from '../../lib/contentDir';
 
-const dir = join(CONTENT_DIR, 'whiteboards');
+const dir = BOARDS_DIR;
 const files = (await readdir(dir).catch(() => [] as string[])).filter((f) => /\.(excalidraw|json)$/.test(f));
 const boards: { name: string; mtime: number; data: any }[] = [];
 for (const f of files) {
   try {
-    boards.push({ name: f.replace(/\.(excalidraw|json)$/, ''), mtime: (await stat(join(dir, f))).mtimeMs, data: JSON.parse(await readFile(join(dir, f), 'utf8')) });
+    const data = JSON.parse(await readFile(join(dir, f), 'utf8'));
+    if (!Array.isArray(data?.elements)) continue;
+    boards.push({ name: f.replace(/\.(excalidraw|json)$/, ''), mtime: (await stat(join(dir, f))).mtimeMs, data });
   } catch {
     console.warn(`[codecave] whiteboard inválido ignorado: ${f}`);
   }
 }
-boards.sort((a, b) => b.mtime - a.mtime); // newest first
+boards.sort((a, b) => b.mtime - a.mtime);
 ---
 <Layout title="Whiteboards">
-  <PageHeader title="Whiteboards" lead="Arquivos Excalidraw da pasta de conteúdo." meta={`${boards.length} ${boards.length === 1 ? 'quadro' : 'quadros'}`} />
+  <PageHeader title="Whiteboards" lead="Arquivos Excalidraw da pasta escolhida." meta={`${boards.length} ${boards.length === 1 ? 'quadro' : 'quadros'}`}>
+    <FolderPicker compact setting="WHITEBOARDS_DIR" label="Whiteboards" current={resolve(dir)} />
+  </PageHeader>
   {boards.length === 0 && <EmptyState title="Nenhum quadro ainda" hint="Exporte um diagrama do Excalidraw como .excalidraw e salve nesta pasta. Ele aparece aqui após o próximo build." path={dir} />}
   <WhiteboardGallery client:only="react" boards={boards} />
 </Layout>
