@@ -1,64 +1,129 @@
 # codecave
 
-Hub pessoal de aprendizado e produtividade. Self-hosted, privacy-first, open-source.
-Caderno, exercícios e whiteboards Excalidraw, tudo a partir de arquivos Markdown, com um dashboard de contribuições estilo GitHub.
+Hub pessoal de aprendizado. Self-hosted, privacy-first, open-source.
+Caderno de notas, exercícios de programação e whiteboards Excalidraw, lidos direto de pastas do seu computador, com um painel de atividade estilo GitHub.
 
 **Stack:** Astro 7 · Tailwind 4 · TypeScript (strict) · React + MDX · Excalidraw · Docker
 
-## Como funciona: código público, notas privadas
-
-Este repositório contém **só o código** (mais `content-example/`, com exemplos).
-Suas anotações ficam num **repositório separado (privado)**, e o app lê essa pasta por `CONTENT_DIR`.
-Assim você atualiza o app com `git pull` sem conflito com as notas, e baixa suas notas com `git clone` do seu repo.
-
-```
-seu-repo-de-notas/
-├── study/        *.md   title, description?, category, tags[], updatedAt
-├── gym/          *.md   title, platform, url?, language, tags[], date
-└── whiteboards/  *.excalidraw | *.json
-```
-
-Veja `content-example/` para o frontmatter exato de cada tipo.
-O dashboard conta uma atividade por `updatedAt` (study) e `date` (gym).
-
-## Rodar (Docker)
+## Instalação (Docker)
 
 ```bash
 git clone <este-repo> codecave && cd codecave
-git clone <seu-repo-de-notas> ../codecave-content
 cp .env.example .env            # obrigatório: as escolhas da tela são salvas nele
 docker compose up -d --build
 ```
 
-Abra **http://localhost:48080** (porta configurável com `PORT` no `.env`) e escolha seu nome e suas pastas na própria página inicial.
+Abra **http://localhost:48080**. O container usa `restart: unless-stopped`, então volta junto com o Docker depois de reiniciar o computador, sempre na mesma porta.
 
-As pastas de **anotações**, **exercícios** e **whiteboards** são independentes. O seletor enxerga apenas a sua `HOME` (ou `BROWSE_ROOT`), montada somente leitura. Sem login, o app só escuta em `localhost`; `BIND=0.0.0.0` libera a rede local, e qualquer pessoa nela poderá trocar as configurações e ler as pastas escolhidas.
+Para atualizar: `git pull && docker compose up -d --build`.
 
-- **prod**: build + nginx. O container vigia as pastas escolhidas (a cada 10 s, `WATCH_INTERVAL`) e **refaz o build sozinho** quando um arquivo muda (ou quando o dia vira). Se o build falhar, o site anterior continua no ar e o erro aparece em `docker logs codecave`. Usa `restart: unless-stopped`, então sobe junto com o Docker após reboot.
-- **dev**: `docker compose --profile dev up dev` serve em http://localhost:4321 com hot reload.
+## Primeiro acesso
 
-`CONTENT_DIR` aceita qualquer pasta: se tiver `study/` e/ou `gym/` dentro, usa essa estrutura; senão lê a própria pasta (e subpastas) como notas de estudo. Sem `CONTENT_DIR`, o app usa `content-example/`. O `.env` é lido também em `npm run dev` e `npm run build`.
+Na página inicial, defina seu nome e escolha as pastas. Cada uma é independente:
 
-O frontmatter é opcional: sem ele, o título vem do primeiro `# título` (ou do nome do arquivo) e a data, da modificação do arquivo. O app mostra um aviso nas listas recomendando adicioná-lo.
+| Pasta       | O que aparece                                                      |
+| ----------- | ------------------------------------------------------------------ |
+| Anotações   | `.md` e `.mdx`, incluindo subpastas                                |
+| Exercícios  | `.md`, `.mdx` e código (`.cs`, `.py`, `.js`…), incluindo subpastas |
+| Whiteboards | `.excalidraw` ou `.json` do Excalidraw, sem subpastas              |
 
-### Sincronizar notas de outra máquina
+Cada aba tem um ícone de pasta ao lado do título para trocar a sua. Sem nenhuma escolha, o app mostra os exemplos de `content-example/`.
 
-O watcher só enxerga o disco. Para puxar mudanças do seu repo de notas automaticamente, agende um `git pull` no host, por exemplo:
+Na aba Exercícios ficam de fora: arquivos ocultos, binários, arquivos de código com mais de 200 KB e as pastas `node_modules`, `bin`, `obj`, `target`, `dist`, `__pycache__` e `venv`.
 
-```cron
-*/5 * * * * git -C /caminho/codecave-content pull -q
+## Privacidade e segurança
+
+- O app **não tem login**. No Docker, ele só responde em `localhost`.
+- `BIND=0.0.0.0` libera a rede local. Qualquer pessoa nela poderá trocar as pastas e ler o conteúdo delas.
+- O seletor enxerga apenas a sua `HOME`, ou a pasta definida em `BROWSE_ROOT`, montada somente leitura no container.
+
+## Configuração (`.env`)
+
+| Variável         | Para que serve                                  | Padrão              |
+| ---------------- | ----------------------------------------------- | ------------------- |
+| `PORT`           | Porta no Docker                                 | `48080`             |
+| `BIND`           | Endereço em que o Docker publica a porta        | `127.0.0.1`         |
+| `BROWSE_ROOT`    | O que o seletor de pastas pode navegar          | sua `HOME`          |
+| `WATCH_INTERVAL` | Segundos entre verificações de mudança (Docker) | `10`                |
+| `CONTENT_DIR`    | Pasta de conteúdo inicial                       | `./content-example` |
+
+`CAVE_DWELLER`, `NOTES_DIR`, `GYM_DIR` e `WHITEBOARDS_DIR` são gravados pela tela. Depois de editar as demais à mão, rode `docker compose up -d`.
+
+Uma `CONTENT_DIR` com `study/`, `gym/` e `whiteboards/` dentro preenche as três abas de uma vez. Sem `study/` nem `gym/`, a pasta inteira é lida como anotações.
+
+## Frontmatter
+
+É opcional. Sem ele, o título vem do primeiro `# título` (ou do nome do arquivo) e a data, da modificação do arquivo.
+
+```yaml
+# anotação
+title: Título da nota
+description: Resumo opcional
+category: Desenvolvimento
+tags: [react, hooks]
+updatedAt: 2026-10-09
 ```
 
-## Rodar (sem Docker)
+```yaml
+# exercício
+title: Valid Parentheses
+platform: LeetCode # LeetCode | HackerRank | Beecrowd | Outro
+url: https://leetcode.com/problems/valid-parentheses/
+language: Python
+tags: [stack]
+date: 2026-10-09
+```
+
+Um valor inválido (por exemplo, outra `platform`) faz o build falhar. No Docker, o site anterior continua no ar e o erro aparece em `docker logs codecave`.
+
+## Atualização do conteúdo
+
+No Docker, o app vigia as pastas escolhidas e refaz o site quando um arquivo muda ou quando o dia vira.
+
+Se as notas vêm de um repositório Git, agende o `pull` no seu computador:
+
+```cron
+*/5 * * * * git -C /caminho/das/notas pull -q
+```
+
+## Desenvolvimento
+
+Com Docker (hot reload em http://localhost:4321):
+
+```bash
+docker compose --profile dev up --build dev
+```
+
+Mudanças em `server/` ou `astro.config.mjs` exigem reiniciar o container (com `--build` no caso da config).
+
+Sem Docker (Node 22.12 ou mais novo):
 
 ```bash
 npm ci
-CONTENT_DIR=../codecave-content npm run dev      # http://localhost:4321
-CONTENT_DIR=../codecave-content npm run build    # saída em dist/
+npm run dev                    # http://localhost:4321
+npm run build                  # saída em dist/
+node --test server/*.test.mjs
 ```
 
-## Personalização
+O `npm run dev` escuta também na rede local (`--host`), sem login. O `npm run preview` serve o site, mas os botões de configuração não funcionam nele.
 
-- Cores do dashboard: variáveis `--lvl-0..4` em `src/styles/global.css` (troque por verde, se preferir).
-- Schemas: `src/content.config.ts`.
-- Nome e pastas: botões na página inicial (salvos no `.env` como `CAVE_DWELLER`, `NOTES_DIR`, `GYM_DIR`, `WHITEBOARDS_DIR`); cada aba também tem um ícone para trocar a sua pasta).
+## Estrutura
+
+```
+server/      API de configurações e seletor de pastas
+src/         páginas, componentes e estilos
+docker/      nginx e o script que refaz o build
+```
+
+- Schemas do frontmatter: `src/content.config.ts`.
+
+## Contribuindo
+
+Veja o [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Autor
+
+**Antonio Castro**
+
+- LinkedIn: [linkedin.com/in/antoniocastro11](https://www.linkedin.com/in/antoniocastro11/)
+- Site: [astronomical.com.br](https://astronomical.com.br)
